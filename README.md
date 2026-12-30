@@ -2,52 +2,46 @@
 
 **Open-source software for designing and printing labels on continuous rolls.**
 
+[![Website](https://img.shields.io/badge/Website-rollscript.mzsoft.de-243b53)](https://rollscript.mzsoft.de)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 RollScript is a cross-platform label printing application focused on continuous label media.
 
 It is designed from the beginning to be modular and extensible. Printer support and application features are implemented through a plugin architecture, allowing RollScript to grow without turning the core application into a monolithic codebase.
 
-> 🚧 **RollScript is currently under active development.**
+> **Development status:** RollScript is under active development. Linux is the primary development platform. Windows support and release packaging are being prepared; Windows is not yet a supported release platform.
+
+**Project website:** <https://rollscript.mzsoft.de>
 
 ![RollScript main window](docs/images/rollscript-main-window.png)
 
 ## Why RollScript?
 
-RollScript is intended for users who want a simple, native application
-for designing and printing labels on continuous-roll printers without
-depending on proprietary vendor software.
+RollScript is intended for users who want a native desktop application for designing and printing labels on continuous-roll printers without depending on proprietary vendor software.
 
-The project is especially focused on:
+The project focuses on:
 
-* Linux desktop users
-* Open-source workflows
-* Continuous-roll label media
-* Extensible printer support
-* Community-developed plugins
-
-## Current Status
-
-RollScript is currently in an early development stage.
-
-The application already provides the basic foundation for designing labels and printing them on supported continuous-roll printers.
-
-The project is being developed openly on GitHub, and contributions, ideas and feedback are welcome.
+- Linux desktop users and open-source workflows
+- Continuous-roll label media
+- An extensible architecture for printer support
+- Feature plugins for different label content
+- A maintainable C++ and Qt 6 codebase
 
 ## Features
 
-Current functionality includes:
+The current codebase includes:
 
-* Label design using blocks
-* Text blocks
-* Continuous-roll label support
-* Configurable label width and margins
-* Minimum label length configuration
-* Printer selection
-* Automatic printer discovery
-* Plugin-based architecture
-* Qt 6 / C++
-* Linux support
+- Block-based label design
+- Text blocks
+- Image blocks
+- QR-code blocks
+- Barcode blocks
+- Configurable label width and margins
+- Minimum label length configuration
+- Printer selection and printer discovery
+- A plugin-based architecture for features and printers
 
-The feature set will continue to evolve as development progresses.
+The feature set and user experience will continue to evolve.
 
 ## Supported Printers
 
@@ -57,121 +51,95 @@ The first printer supported by RollScript is the **DYMO LabelPOINT 350**.
 
 Printer support is implemented as a separate printer plugin. This architecture allows additional printers to be added without modifying the core application.
 
-More printers will be added over time.
+Hardware compatibility and required device permissions can vary between operating systems and distributions. See the build and setup documentation as it becomes available.
 
-The project is designed to support different printers and printing technologies through an extensible architecture.
+## Platforms
+
+| Platform | Status |
+| --- | --- |
+| Linux | Primary development platform; Linux AppImage release available |
+| Windows | Port and release packaging in preparation; not yet a supported release platform |
+| macOS | Not part of the current release scope |
+
+For released binaries, see [GitHub Releases](https://github.com/mzsoftsoftware/RollScript/releases).
 
 ## Plugin Architecture
 
-RollScript uses a plugin-based architecture for extending the application.
+RollScript uses a plugin-based architecture for extending the application. Plugins are separated into categories, including:
 
-Plugins are separated into different categories, including:
+- Printer plugins
+- Feature plugins
 
-* Printer plugins
-* Feature plugins
-
-This allows functionality to be added independently from the core application.
+The current feature plugins provide text, image, QR-code and barcode blocks. The DYMO LabelPOINT 350 integration is provided by a printer plugin.
 
 The long-term goal is to make it possible for the community to develop and distribute additional plugins.
 
-More information about the plugin architecture can be found in:
-
-* [ARCHITECTURE.md](ARCHITECTURE.md)
-
-Plugin developer documentation will be added as the plugin API becomes stable.
+More information can be found in [ARCHITECTURE.md](ARCHITECTURE.md). Plugin developer documentation will be expanded as the plugin API becomes stable.
 
 ## Technology
 
 RollScript is written in:
 
-* **C++**
-* **Qt 6**
-* **CMake**
+- **C++**
+- **Qt 6**
+- **CMake**
 
-The project is developed with a strong focus on:
+The project focuses on clean separation of responsibilities, low coupling, modularity and cross-platform development.
 
-* Clean separation of responsibilities
-* Modular architecture
-* Low coupling between components
-* Extensibility through plugins
-* Cross-platform development
+The coding conventions are documented in:
 
-The project's coding conventions are documented in:
-
-* [CODING_STYLE.md](CODING_STYLE.md)
-* [CODING_STYLE_SOURCE.md](CODING_STYLE_SOURCE.md)
-* [CODING_STYLE_HEADER.md](CODING_STYLE_HEADER.md)
+- [CODING_STYLE.md](CODING_STYLE.md)
+- [CODING_STYLE_SOURCE.md](CODING_STYLE_SOURCE.md)
+- [CODING_STYLE_HEADER.md](CODING_STYLE_HEADER.md)
 
 ## Building
 
-RollScript is currently primarily developed and tested on Linux.
+RollScript uses CMake. The minimum versions currently declared by the project are:
 
-A local development build requires:
+- CMake 3.24
+- Qt 6.5
 
-* C++ compiler with C++ support required by the project
-* Qt 6
-* CMake 3.24 or newer
+The exact dependencies and platform-specific build instructions are being consolidated in [BUILDING.md](BUILDING.md).
 
-Clone the repository:
+For a quick Linux development build, with the required Qt 6 components and other dependencies installed:
 
 ```bash
 git clone https://github.com/mzsoftsoftware/RollScript.git
 cd RollScript
+
+cmake -S . -B build/linux-debug -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/linux-debug --parallel
 ```
 
-Create a build directory:
-
-```bash
-cmake -S . -B build
-```
-
-Build the project:
-
-```bash
-cmake --build build
-```
-
-The project is still under active development, so build and installation requirements may change.
+This is a development build, not a complete deployment or packaging procedure. Use the documented release workflow when preparing distributable binaries.
 
 ## Contributing
 
-Contributions are welcome!
+Contributions are welcome. You can help by:
 
-There are many ways to contribute:
+- Reporting bugs
+- Suggesting features
+- Improving documentation
+- Improving the user interface
+- Adding printer support
+- Developing plugins
+- Testing RollScript with different hardware
 
-* Report bugs
-* Suggest features
-* Improve documentation
-* Improve the user interface
-* Add printer support
-* Develop plugins
-* Improve the code
-* Test RollScript with different hardware
-
-Before contributing code, please read [CONTRIBUTING.md](CONTRIBUTING.md) and the project's coding style documentation.
+Before contributing code, please read [CONTRIBUTING.md](CONTRIBUTING.md) and the coding style documentation.
 
 For larger changes, opening an issue first is recommended so that the proposed approach can be discussed before implementation.
 
 ## Community
 
-Use GitHub Discussions for:
+Use [GitHub Discussions](https://github.com/mzsoftsoftware/RollScript/discussions) for questions, ideas and general discussions.
 
-* Questions
-* Ideas
-* General discussions
-* Sharing projects and plugins
-
-Use GitHub Issues for:
-
-* Bug reports
-* Concrete feature requests
-* Actionable development tasks
+Use [GitHub Issues](https://github.com/mzsoftsoftware/RollScript/issues) for bug reports and concrete feature requests.
 
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md) for planned features and development goals.
 
-The roadmap is intentionally flexible and will evolve together with the project.
+The roadmap is intentionally flexible and will evolve together with the project and community feedback.
 
 ## Security
 
@@ -187,4 +155,4 @@ RollScript is open-source software licensed under the [Apache License 2.0](LICEN
 
 RollScript is developed and maintained by **MZ Software GmbH**.
 
-For more information about MZ Software GmbH, visit [www.mzsoft.de](https://www.mzsoft.de).
+For more information about MZ Software GmbH, visit <https://www.mzsoft.de>.

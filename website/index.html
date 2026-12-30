@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RollScript is an open-source, plugin-based label design and printing application for continuous-roll label printers.">
+  <meta name="theme-color" content="#101b2b">
+  <title>RollScript — Open-source label design and printing</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101b2b;
+      --bg-soft: #17263a;
+      --panel: #1d3048;
+      --text: #f3f6fa;
+      --muted: #b7c4d4;
+      --accent: #ffbd69;
+      --accent-strong: #f3a94d;
+      --line: rgba(226, 236, 247, .14);
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(16, 27, 43, .94);
+    }
+    .nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-size: 1.2rem;
+      font-weight: 750;
+      letter-spacing: -.03em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      color: var(--bg);
+      background: var(--accent);
+      font-weight: 900;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .nav-links a {
+      color: var(--muted);
+      font-size: .94rem;
+      text-decoration: none;
+    }
+    .nav-links a:hover, .text-link:hover { color: var(--accent); }
+    .hero { padding: 88px 0 74px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, .92fr);
+      align-items: center;
+      gap: 58px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 720px;
+      margin: 14px 0 20px;
+      font-size: clamp(2.7rem, 6vw, 5rem);
+      line-height: 1.02;
+      letter-spacing: -.065em;
+    }
+    .lead {
+      max-width: 610px;
+      color: var(--muted);
+      font-size: clamp(1.08rem, 2vw, 1.25rem);
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 30px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 19px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .button.primary { color: #172334; background: var(--accent); border-color: var(--accent); }
+    .button.primary:hover { background: var(--accent-strong); }
+    .button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .hero-image {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: linear-gradient(145deg, #253b56, #142236);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .28);
+    }
+    .hero-image img { display: block; width: 100%; height: auto; border-radius: 9px; }
+    .image-caption { margin: 10px 4px 0; color: var(--muted); font-size: .78rem; }
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .status-line span::before { content: "•"; color: var(--accent); margin-right: 8px; }
+    section { padding: 70px 0; border-top: 1px solid var(--line); }
+    .section-heading { max-width: 680px; margin-bottom: 34px; }
+    h2 { margin: 8px 0 12px; font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.1; letter-spacing: -.045em; }
+    .section-heading p, .muted { color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+    .card {
+      min-height: 190px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--bg-soft);
+    }
+    .card .symbol { color: var(--accent); font-size: 1.45rem; font-weight: 800; }
+    h3 { margin: 12px 0 7px; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .92rem; }
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 46px;
+      align-items: start;
+    }
+    .feature-list { display: grid; gap: 15px; margin: 0; padding: 0; list-style: none; }
+    .feature-list li { padding-left: 28px; position: relative; color: var(--muted); }
+    .feature-list li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 900; }
+    .status-panel {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--bg-soft);
+    }
+    .status-item { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .status-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .status-item strong { display: block; margin-bottom: 3px; }
+    .status-item span { color: var(--muted); font-size: .92rem; }
+    .callout {
+      padding: 26px;
+      border: 1px solid rgba(255, 189, 105, .35);
+      border-radius: 14px;
+      background: rgba(255, 189, 105, .07);
+    }
+    .callout p { margin: 6px 0 0; color: var(--muted); }
+    footer { padding: 30px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+    .text-link { color: var(--accent); text-decoration: none; }
+    @media (max-width: 850px) {
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .hero { padding-top: 60px; }
+      .hero-grid { gap: 34px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(var(--max), calc(100% - 28px)); }
+      .nav { align-items: flex-start; flex-direction: column; justify-content: center; padding: 16px 0; gap: 12px; }
+      .nav-links { gap: 14px; }
+      .cards { grid-template-columns: 1fr; }
+      section { padding: 54px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="RollScript home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>RollScript</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#printers">Printers</a>
+        <a href="#status">Project status</a>
+        <a href="https://github.com/mzsoftsoftware/RollScript">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Open source · Qt 6 · C++</div>
+          <h1>Labels on your terms.</h1>
+          <p class="lead">RollScript is an open-source desktop application for designing and printing labels on continuous rolls — built around a modular plugin architecture.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/mzsoftsoftware/RollScript">Explore the project</a>
+            <a class="button secondary" href="https://github.com/mzsoftsoftware/RollScript/releases">View releases</a>
+          </div>
+          <div class="status-line">
+            <span>Linux development builds</span>
+            <span>Apache License 2.0</span>
+            <span>Windows support in progress</span>
+          </div>
+        </div>
+        <div class="hero-image">
+          <img src="https://raw.githubusercontent.com/mzsoftsoftware/RollScript/main/docs/images/rollscript-main-window.png" alt="Screenshot of the RollScript main window">
+          <p class="image-caption">The RollScript desktop application</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="eyebrow">Designed to be extended</div>
+          <h2>A focused label editor. A modular foundation.</h2>
+          <p>RollScript keeps the application core separate from individual label elements and printer support. Features can be added as plugins instead of growing a monolithic application.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="symbol" aria-hidden="true">T</div>
+            <h3>Text blocks</h3>
+            <p>Add text elements to build the content of a label.</p>
+          </article>
+          <article class="card">
+            <div class="symbol" aria-hidden="true">▧</div>
+            <h3>Image blocks</h3>
+            <p>Include image content as part of your label layout.</p>
+          </article>
+          <article class="card">
+            <div class="symbol" aria-hidden="true">⌗</div>
+            <h3>QR codes</h3>
+            <p>Place QR codes on labels through a dedicated feature plugin.</p>
+          </article>
+          <article class="card">
+            <div class="symbol" aria-hidden="true">▥</div>
+            <h3>Barcodes</h3>
+            <p>Add barcode content using the barcode feature plugin.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="printers">
+      <div class="wrap split">
+        <div>
+          <div class="eyebrow">Printer support</div>
+          <h2>Built for continuous-roll printing.</h2>
+          <p class="muted">RollScript is designed around continuous label media, with configurable label width, margins and minimum label length.</p>
+          <p class="muted">The first supported printer is the DYMO LabelPOINT 350. Printer integration is implemented as a plugin, keeping printer-specific code separate from the application core.</p>
+          <a class="text-link" href="https://github.com/mzsoftsoftware/RollScript">Explore the source code →</a>
+        </div>
+        <div class="status-panel">
+          <h3>Current printer support</h3>
+          <div class="status-item">
+            <strong>DYMO LabelPOINT 350</strong>
+            <span>Available printer plugin; hardware validation and setup depend on the target system.</span>
+          </div>
+          <div class="status-item">
+            <strong>Additional printers</strong>
+            <span>Not yet available. The plugin architecture is intended to make future integrations possible.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="status">
+      <div class="wrap split">
+        <div>
+          <div class="eyebrow">Development status</div>
+          <h2>Built in the open. Still evolving.</h2>
+          <p class="muted">RollScript is under active development. The current focus is on making the existing application reliable, documenting the build process and preparing consistent Linux and Windows releases.</p>
+          <p class="muted">The project welcomes bug reports, practical feedback, documentation improvements and contributions.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/mzsoftsoftware/RollScript/issues">Report an issue</a>
+            <a class="button secondary" href="https://github.com/mzsoftsoftware/RollScript/blob/main/ROADMAP.md">Read the roadmap</a>
+          </div>
+        </div>
+        <div class="status-panel">
+          <h3>Platform status</h3>
+          <div class="status-item">
+            <strong>Linux</strong>
+            <span>Primary development platform. A Linux AppImage release is available on GitHub.</span>
+          </div>
+          <div class="status-item">
+            <strong>Windows</strong>
+            <span>Port and release packaging are planned and in preparation; not yet announced as a supported release platform.</span>
+          </div>
+          <div class="status-item">
+            <strong>macOS</strong>
+            <span>Not part of the current release scope.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="callout">
+          <div class="eyebrow">Open source</div>
+          <h2>Interested in RollScript?</h2>
+          <p>Browse the code, follow development and help shape a practical open-source label printing application.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/mzsoftsoftware/RollScript">RollScript on GitHub</a>
+            <a class="button secondary" href="https://github.com/mzsoftsoftware/RollScript/blob/main/LICENSE">Apache License 2.0</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>© MZ Software GmbH · RollScript is licensed under Apache License 2.0.</span>
+      <span><a class="text-link" href="https://www.mzsoft.de">MZ Software GmbH</a> · <a class="text-link" href="https://github.com/mzsoftsoftware/RollScript">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
