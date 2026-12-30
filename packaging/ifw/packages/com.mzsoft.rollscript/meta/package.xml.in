@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package>
+    <Name>com.mzsoft.rollscript</Name>
     <DisplayName>RollScript</DisplayName>
     <Description>RollScript desktop application and bundled plugins.</Description>
     <Version>@PROJECT_VERSION@</Version>
+    <ReleaseDate>2026-12-30</ReleaseDate>
     <Default>true</Default>
     <Essential>true</Essential>
 </Package>
