@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name>RollScript</Name>
+    <Version>@PROJECT_VERSION@</Version>
+    <Title>RollScript Setup</Title>
+    <Publisher>MZ Software</Publisher>
+    <ProductUrl>https://rollscript.mzsoft.de</ProductUrl>
+    <StartMenuDir>RollScript</StartMenuDir>
+    <TargetDir>@ApplicationsDir@/RollScript</TargetDir>
+    <MaintenanceToolName>RollScriptMaintenanceTool</MaintenanceToolName>
+</Installer>

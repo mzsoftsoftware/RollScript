@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package>
+    <DisplayName>RollScript</DisplayName>
+    <Description>RollScript desktop application and bundled plugins.</Description>
+    <Version>@PROJECT_VERSION@</Version>
+    <Default>true</Default>
+    <Essential>true</Essential>
+</Package>

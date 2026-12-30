@@ -1,4 +1,5 @@
-# C++ objects and libs
+
+# C++ objects and libraries
 *.slo
 *.lo
 *.o
@@ -9,8 +10,9 @@
 *.so.*
 *.dll
 *.dylib
+*.exe
 
-# Qt-es
+# Qt build artifacts
 object_script.*.Release
 object_script.*.Debug
 *_plugin_import.cpp
@@ -27,9 +29,6 @@ qrc_*.cpp
 ui_*.h
 *.qmlc
 *.jsc
-Makefile*
-*build-*
-build/
 *.qm
 *.prl
 *.qmlls.ini
@@ -37,20 +36,19 @@ build/
 # Qt unit tests
 target_wrapper.*
 
-# QtCreator
+# Qt Creator
+.qtcreator/
 *.autosave
-
-# QtCreator Qml
 *.qmlproject.user
 *.qmlproject.user.*
-
-# QtCreator CMake
 CMakeLists.txt.user*
-
-# QtCreator 4.8< compilation database
-compile_commands.json
-
-# QtCreator local machine specific files for imported projects
 *creator.user*
-
 *_qmlcache.qrc
+
+# CMake build directories
+/build/
+cmake-build-*/
+
+# Local CMake preset overrides
+CMakeUserPresets.json
+
