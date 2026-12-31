@@ -125,7 +125,7 @@ add_custom_target(AppDir
         DESTDIR=${CMAKE_BINARY_DIR}/AppDir
         ${CMAKE_COMMAND} --install
             ${CMAKE_BINARY_DIR}
-            --prefix /
+            --prefix /usr
             --config $<CONFIG>
 
     DEPENDS
