@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.24)
 
 project(RollScript
@@ -252,6 +251,9 @@ endif()
 
 message(STATUS "Qt Installer Framework: ${BINARYCREATOR_EXECUTABLE}")
 
+# Use the current date as the IFW package release date.
+string(TIMESTAMP ROLLSCRIPT_RELEASE_DATE "%Y-%m-%d")
+
 configure_file(
     ${CMAKE_SOURCE_DIR}/packaging/ifw/config/config.xml.in
     ${CMAKE_BINARY_DIR}/ifw/config/config.xml
@@ -292,4 +294,3 @@ elseif(WIN32)
 
     set_target_properties(RollScript_Windows_Installer PROPERTIES FOLDER "Packaging")
 endif()
-
