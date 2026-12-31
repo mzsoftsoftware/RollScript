@@ -5,6 +5,7 @@ project(RollScriptBlockImageFeaturePlugin
 # -----------------------------------------------------------------------------
 # Sources
 # -----------------------------------------------------------------------------
+
 set(SOURCES
     RollScriptBlockImageFeaturePlugin.cpp
 
@@ -52,14 +53,16 @@ set(COMMON_HEADERS
 # -----------------------------------------------------------------------------
 # Translations
 # -----------------------------------------------------------------------------
+
 set(TRANSLATIONS
     Translations/RollScriptBlockImageFeaturePlugin_de_DE.ts
     Translations/RollScriptBlockImageFeaturePlugin_en_US.ts
 )
 
 # -----------------------------------------------------------------------------
-# Ressources
+# Resources
 # -----------------------------------------------------------------------------
+
 set(RESSOURCES
     Resources/RollScriptBlockImageFeaturePlugin.qrc
 )
@@ -67,8 +70,9 @@ set(RESSOURCES
 # -----------------------------------------------------------------------------
 # Plugin
 # -----------------------------------------------------------------------------
+
 qt_add_plugin(RollScriptBlockImageFeaturePlugin
-	CLASS_NAME RollScriptBlockImageFeaturePlugin
+    CLASS_NAME RollScriptBlockImageFeaturePlugin
 
     ${SOURCES}
     ${HEADERS}
@@ -79,10 +83,6 @@ qt_add_plugin(RollScriptBlockImageFeaturePlugin
     ${RESSOURCES}
 )
 
-target_sources(RollScriptBlockImageFeaturePlugin
-  PRIVATE
-
-)
 target_compile_definitions(RollScriptBlockImageFeaturePlugin
     PRIVATE
         ROLLSCRIPT_PLUGIN_VERSION="${PROJECT_VERSION}"
@@ -91,14 +91,16 @@ target_compile_definitions(RollScriptBlockImageFeaturePlugin
 # -----------------------------------------------------------------------------
 # Translations
 # -----------------------------------------------------------------------------
+
 qt_add_translations(
-	TARGETS RollScriptBlockImageFeaturePlugin
+    TARGETS RollScriptBlockImageFeaturePlugin
     TS_FILES ${TRANSLATIONS}
 )
 
 # -----------------------------------------------------------------------------
 # Include directories
 # -----------------------------------------------------------------------------
+
 target_include_directories(RollScriptBlockImageFeaturePlugin
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
@@ -108,6 +110,7 @@ target_include_directories(RollScriptBlockImageFeaturePlugin
 # -----------------------------------------------------------------------------
 # Libraries
 # -----------------------------------------------------------------------------
+
 target_link_libraries(RollScriptBlockImageFeaturePlugin
     PRIVATE
         Qt6::Core
@@ -118,7 +121,18 @@ target_link_libraries(RollScriptBlockImageFeaturePlugin
 # -----------------------------------------------------------------------------
 # Metadata
 # -----------------------------------------------------------------------------
+
 set_target_properties(RollScriptBlockImageFeaturePlugin PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/plugins/features"
+        "${CMAKE_BINARY_DIR}/plugins/features"
+)
+
+# -----------------------------------------------------------------------------
+# Plugin registry
+# -----------------------------------------------------------------------------
+
+rollscript_register_plugin(
+    TARGET RollScriptBlockImageFeaturePlugin
+    TYPE FEATURE
+    INSTALL_DESTINATION plugins/features
 )

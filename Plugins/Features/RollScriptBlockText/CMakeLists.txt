@@ -5,6 +5,7 @@ project(RollScriptBlockTextFeaturePlugin
 # -----------------------------------------------------------------------------
 # Sources
 # -----------------------------------------------------------------------------
+
 set(SOURCES
     RollScriptBlockTextFeaturePlugin.cpp
 
@@ -57,14 +58,16 @@ set(COMMON_HEADERS
 # -----------------------------------------------------------------------------
 # Translations
 # -----------------------------------------------------------------------------
+
 set(TRANSLATIONS
     Translations/RollScriptBlockTextFeaturePlugin_de_DE.ts
     Translations/RollScriptBlockTextFeaturePlugin_en_US.ts
 )
 
 # -----------------------------------------------------------------------------
-# Ressources
+# Resources
 # -----------------------------------------------------------------------------
+
 set(RESSOURCES
     Resources/RollScriptBlockTextFeaturePlugin.qrc
 )
@@ -72,8 +75,9 @@ set(RESSOURCES
 # -----------------------------------------------------------------------------
 # Plugin
 # -----------------------------------------------------------------------------
+
 qt_add_plugin(RollScriptBlockTextFeaturePlugin
-        CLASS_NAME RollScriptBlockTextFeaturePlugin
+    CLASS_NAME RollScriptBlockTextFeaturePlugin
 
     ${SOURCES}
     ${HEADERS}
@@ -83,6 +87,7 @@ qt_add_plugin(RollScriptBlockTextFeaturePlugin
     ${COMMON_HEADERS}
     ${RESSOURCES}
 )
+
 target_compile_definitions(RollScriptBlockTextFeaturePlugin
     PRIVATE
         ROLLSCRIPT_PLUGIN_VERSION="${PROJECT_VERSION}"
@@ -91,6 +96,7 @@ target_compile_definitions(RollScriptBlockTextFeaturePlugin
 # -----------------------------------------------------------------------------
 # Translations
 # -----------------------------------------------------------------------------
+
 qt_add_translations(
     TARGETS RollScriptBlockTextFeaturePlugin
     TS_FILES ${TRANSLATIONS}
@@ -99,6 +105,7 @@ qt_add_translations(
 # -----------------------------------------------------------------------------
 # Include directories
 # -----------------------------------------------------------------------------
+
 target_include_directories(RollScriptBlockTextFeaturePlugin
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
@@ -108,6 +115,7 @@ target_include_directories(RollScriptBlockTextFeaturePlugin
 # -----------------------------------------------------------------------------
 # Libraries
 # -----------------------------------------------------------------------------
+
 target_link_libraries(RollScriptBlockTextFeaturePlugin
     PRIVATE
         Qt6::Core
@@ -118,7 +126,18 @@ target_link_libraries(RollScriptBlockTextFeaturePlugin
 # -----------------------------------------------------------------------------
 # Metadata
 # -----------------------------------------------------------------------------
+
 set_target_properties(RollScriptBlockTextFeaturePlugin PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY
-    "${CMAKE_BINARY_DIR}/plugins/features"
+        "${CMAKE_BINARY_DIR}/plugins/features"
+)
+
+# -----------------------------------------------------------------------------
+# Plugin registry
+# -----------------------------------------------------------------------------
+
+rollscript_register_plugin(
+    TARGET RollScriptBlockTextFeaturePlugin
+    TYPE FEATURE
+    INSTALL_DESTINATION plugins/features
 )

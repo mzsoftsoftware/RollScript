@@ -1,76 +1,80 @@
 cmake_minimum_required(VERSION 3.24)
 
+include("${CMAKE_SOURCE_DIR}/cmake/Project.cmake")
+
 project(RollScript
-    VERSION 0.1.1
+    VERSION ${ROLLSCRIPT_PRODUCT_VERSION}
     LANGUAGES C CXX
 )
 
-include(GNUInstallDirs)
-include(FetchContent)
-include(${CMAKE_SOURCE_DIR}/tools/License.cmake)
-
-set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTORCC ON)
-
-add_compile_definitions(
-    QT_NO_CAST_FROM_ASCII
-    QT_NO_CAST_TO_ASCII
-)
+include("${CMAKE_SOURCE_DIR}/cmake/PluginRegistry.cmake")
 
 # -----------------------------------------------------------------------------
 # Qt
 # -----------------------------------------------------------------------------
+
 set(QT_ENABLE_VERBOSE_DEPLOYMENT ON)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Gui Svg LinguistTools)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS
+    Core
+    Widgets
+    Gui
+    Svg
+    LinguistTools
+)
+
 qt_standard_project_setup()
 
 # -----------------------------------------------------------------------------
 # Tools
 # -----------------------------------------------------------------------------
+
 set(TOOLS_FILES
     ${CMAKE_SOURCE_DIR}/tools/License.cmake
     ${CMAKE_SOURCE_DIR}/tools/update-license-metadata.sh
 )
 
-add_custom_target(Tools SOURCES ${TOOLS_FILES})
-set_target_properties(Tools PROPERTIES FOLDER "Tools")
+add_custom_target(Tools
+    SOURCES ${TOOLS_FILES}
+)
+
+set_target_properties(Tools PROPERTIES
+    FOLDER "Tools"
+)
 
 # -----------------------------------------------------------------------------
 # Components
 # -----------------------------------------------------------------------------
+
 add_subdirectory(Core)
 add_subdirectory(Application)
-add_subdirectory(Plugins/Printers/DymoLabelPoint350)
-add_subdirectory(Plugins/Features/RollScriptBlockText)
-add_subdirectory(Plugins/Features/RollScriptBlockImage)
-add_subdirectory(Plugins/Features/RollScriptBlockQRCode)
-add_subdirectory(Plugins/Features/RollScriptBlockBarcode)
+add_subdirectory(Plugins)
 
-set(ROLLSCRIPT_FEATURE_PLUGIN_TARGETS
-    RollScriptBlockTextFeaturePlugin
-    RollScriptBlockImageFeaturePlugin
-    RollScriptBlockQRCodeFeaturePlugin
-    RollScriptBlockBarcodeFeaturePlugin
-)
+# -----------------------------------------------------------------------------
+# Plugin registry
+# -----------------------------------------------------------------------------
 
-set(ROLLSCRIPT_PLUGIN_TARGETS
-    DymoLabelPoint350PrinterPlugin
-    ${ROLLSCRIPT_FEATURE_PLUGIN_TARGETS}
-)
+rollscript_get_registered_plugins(ROLLSCRIPT_PLUGIN_TARGETS)
 
 # -----------------------------------------------------------------------------
 # Runtime layout
 # -----------------------------------------------------------------------------
+
 set(ROLLSCRIPT_RUNTIME_DIR ${CMAKE_INSTALL_BINDIR})
 
-# Application and shared core library
+# -----------------------------------------------------------------------------
+# Application
+# -----------------------------------------------------------------------------
+
 install(TARGETS RollScript
     BUNDLE DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
+
+# -----------------------------------------------------------------------------
+# Core
+# -----------------------------------------------------------------------------
 
 install(TARGETS RollScriptCore
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -78,20 +82,37 @@ install(TARGETS RollScriptCore
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-# PluginManager resolves plugins from ../plugins relative to applicationDirPath.
-install(TARGETS DymoLabelPoint350PrinterPlugin
-    RUNTIME DESTINATION plugins/printers
-    LIBRARY DESTINATION plugins/printers
-)
+# -----------------------------------------------------------------------------
+# Plugins
+# -----------------------------------------------------------------------------
 
-foreach(PLUGIN_TARGET IN LISTS ROLLSCRIPT_FEATURE_PLUGIN_TARGETS)
-    install(TARGETS ${PLUGIN_TARGET}
-        RUNTIME DESTINATION plugins/features
-        LIBRARY DESTINATION plugins/features
+foreach(PLUGIN_TARGET IN LISTS ROLLSCRIPT_PLUGIN_TARGETS)
+
+    get_target_property(
+        PLUGIN_INSTALL_DESTINATION
+        "${PLUGIN_TARGET}"
+        ROLLSCRIPT_PLUGIN_INSTALL_DESTINATION
     )
+
+    if(NOT PLUGIN_INSTALL_DESTINATION)
+        message(FATAL_ERROR
+            "Plugin has no install destination: ${PLUGIN_TARGET}"
+        )
+    endif()
+
+    install(TARGETS "${PLUGIN_TARGET}"
+        RUNTIME DESTINATION "${PLUGIN_INSTALL_DESTINATION}"
+        LIBRARY DESTINATION "${PLUGIN_INSTALL_DESTINATION}"
+    )
+
 endforeach()
 
+# -----------------------------------------------------------------------------
+# Runtime paths and Linux desktop integration
+# -----------------------------------------------------------------------------
+
 if(UNIX AND NOT APPLE)
+
     set_target_properties(RollScript PROPERTIES
         INSTALL_RPATH "$ORIGIN/../lib"
     )
@@ -100,14 +121,12 @@ if(UNIX AND NOT APPLE)
         INSTALL_RPATH "$ORIGIN"
     )
 
-    set_target_properties(DymoLabelPoint350PrinterPlugin PROPERTIES
-        INSTALL_RPATH "$ORIGIN/../../lib"
-    )
+    foreach(PLUGIN_TARGET IN LISTS ROLLSCRIPT_PLUGIN_TARGETS)
 
-    foreach(PLUGIN_TARGET IN LISTS ROLLSCRIPT_FEATURE_PLUGIN_TARGETS)
-        set_target_properties(${PLUGIN_TARGET} PROPERTIES
+        set_target_properties("${PLUGIN_TARGET}" PROPERTIES
             INSTALL_RPATH "$ORIGIN/../../lib"
         )
+
     endforeach()
 
     install(FILES
@@ -124,42 +143,68 @@ if(UNIX AND NOT APPLE)
         ${CMAKE_SOURCE_DIR}/Application/Resources/RollScript.svg
         DESTINATION share/icons/hicolor/scalable/apps
     )
+
 endif()
 
 # -----------------------------------------------------------------------------
 # Linux AppImage
 # -----------------------------------------------------------------------------
+
 if(UNIX AND NOT APPLE)
-    set(LINUXDEPLOY_EXECUTABLE ${CMAKE_BINARY_DIR}/linuxdeploy-x86_64.AppImage)
-    set(LINUXDEPLOY_QT_PLUGIN ${CMAKE_BINARY_DIR}/linuxdeploy-plugin-qt)
+
+    set(LINUXDEPLOY_EXECUTABLE
+        ${CMAKE_BINARY_DIR}/linuxdeploy-x86_64.AppImage
+    )
+
+    set(LINUXDEPLOY_QT_PLUGIN
+        ${CMAKE_BINARY_DIR}/linuxdeploy-plugin-qt
+    )
 
     add_custom_command(
         OUTPUT ${LINUXDEPLOY_EXECUTABLE}
+
         COMMAND ${CMAKE_COMMAND}
             -DURL=https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
             -DOUTPUT=${LINUXDEPLOY_EXECUTABLE}
             -P ${CMAKE_SOURCE_DIR}/packaging/DownloadFile.cmake
+
         COMMENT "Downloading linuxdeploy"
+
         VERBATIM
     )
 
     add_custom_command(
         OUTPUT ${LINUXDEPLOY_QT_PLUGIN}
+
         COMMAND ${CMAKE_COMMAND}
             -DURL=https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
             -DOUTPUT=${LINUXDEPLOY_QT_PLUGIN}
             -P ${CMAKE_SOURCE_DIR}/packaging/DownloadFile.cmake
+
         COMMENT "Downloading linuxdeploy Qt plugin"
+
         VERBATIM
     )
 
     add_custom_target(AppDir
-        COMMAND ${CMAKE_COMMAND} -E rm -rf ${CMAKE_BINARY_DIR}/AppDir
+
+        COMMAND ${CMAKE_COMMAND} -E rm -rf
+            ${CMAKE_BINARY_DIR}/AppDir
+
         COMMAND ${CMAKE_COMMAND} -E env
             DESTDIR=${CMAKE_BINARY_DIR}/AppDir
-            ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --prefix / --config $<CONFIG>
-        DEPENDS RollScript RollScriptCore ${ROLLSCRIPT_PLUGIN_TARGETS}
+            ${CMAKE_COMMAND} --install
+                ${CMAKE_BINARY_DIR}
+                --prefix /
+                --config $<CONFIG>
+
+        DEPENDS
+            RollScript
+            RollScriptCore
+            ${ROLLSCRIPT_PLUGIN_TARGETS}
+
         COMMENT "Creating RollScript AppDir"
+
         SOURCES
             ${CMAKE_SOURCE_DIR}/packaging/DownloadFile.cmake
             ${CMAKE_SOURCE_DIR}/packaging/RunLinuxDeploy.cmake
@@ -167,65 +212,117 @@ if(UNIX AND NOT APPLE)
             ${CMAKE_SOURCE_DIR}/packaging/de.mzsoft.RollScript.appdata.xml
     )
 
-    set_target_properties(AppDir PROPERTIES FOLDER "Packaging")
+    set_target_properties(AppDir PROPERTIES
+        FOLDER "Packaging"
+    )
 
-    find_program(QMAKE_EXECUTABLE NAMES qmake6 qmake
-        HINTS "${CMAKE_PREFIX_PATH}/bin" REQUIRED
+    find_program(QMAKE_EXECUTABLE
+        NAMES qmake6 qmake
+        HINTS "${CMAKE_PREFIX_PATH}/bin"
+        REQUIRED
     )
 
     add_custom_target(AppImage
+
         COMMAND ${CMAKE_COMMAND}
             -DLINUXDEPLOY=${LINUXDEPLOY_EXECUTABLE}
             -DLINUXDEPLOY_QT_PLUGIN=${LINUXDEPLOY_QT_PLUGIN}
             -DQMAKE=${QMAKE_EXECUTABLE}
             -DAPPDIR=${CMAKE_BINARY_DIR}/AppDir
             -P ${CMAKE_SOURCE_DIR}/packaging/RunLinuxDeploy.cmake
-        DEPENDS AppDir ${LINUXDEPLOY_EXECUTABLE} ${LINUXDEPLOY_QT_PLUGIN}
+
+        DEPENDS
+            AppDir
+            ${LINUXDEPLOY_EXECUTABLE}
+            ${LINUXDEPLOY_QT_PLUGIN}
+
         COMMENT "Creating RollScript AppImage"
     )
 
-    set_target_properties(AppImage PROPERTIES FOLDER "Packaging")
+    set_target_properties(AppImage PROPERTIES
+        FOLDER "Packaging"
+    )
 
     add_custom_target(RollScript_AppImage)
-    add_dependencies(RollScript_AppImage AppImage)
 
-    set_target_properties(RollScript_AppImage PROPERTIES FOLDER "Packaging")
+    add_dependencies(RollScript_AppImage
+        AppImage
+    )
+
+    set_target_properties(RollScript_AppImage PROPERTIES
+        FOLDER "Packaging"
+    )
+
 endif()
 
 # -----------------------------------------------------------------------------
 # Qt Installer Framework - offline installer on Linux and Windows
 # -----------------------------------------------------------------------------
-set(QTIFW_ROOT "" CACHE PATH "Qt Installer Framework installation root")
+
+set(QTIFW_ROOT "" CACHE PATH
+    "Qt Installer Framework installation root"
+)
 
 set(QTIFW_SEARCH_PATHS)
 
 # Explicit CMake setting
 if(QTIFW_ROOT)
-    list(APPEND QTIFW_SEARCH_PATHS "${QTIFW_ROOT}/bin")
+    list(APPEND QTIFW_SEARCH_PATHS
+        "${QTIFW_ROOT}/bin"
+    )
 endif()
 
 # Environment variable
-if(DEFINED ENV{QTIFW_ROOT} AND NOT "$ENV{QTIFW_ROOT}" STREQUAL "")
-    list(APPEND QTIFW_SEARCH_PATHS "$ENV{QTIFW_ROOT}/bin")
+if(DEFINED ENV{QTIFW_ROOT}
+    AND NOT "$ENV{QTIFW_ROOT}" STREQUAL ""
+)
+    list(APPEND QTIFW_SEARCH_PATHS
+        "$ENV{QTIFW_ROOT}/bin"
+    )
 endif()
 
 # Search Qt Installer Framework alongside the Qt installation.
-# This covers installations such as ~/Qt/Qt6.11/Tools/QtInstallerFramework/4.11.
-if(DEFINED ENV{HOME} AND NOT "$ENV{HOME}" STREQUAL "")
+if(DEFINED ENV{HOME}
+    AND NOT "$ENV{HOME}" STREQUAL ""
+)
+
     file(GLOB QTIFW_HOME_PATHS
         LIST_DIRECTORIES TRUE
         "$ENV{HOME}/Qt/*/Tools/QtInstallerFramework/*/bin"
     )
 
-    list(APPEND QTIFW_SEARCH_PATHS ${QTIFW_HOME_PATHS})
+    list(APPEND QTIFW_SEARCH_PATHS
+        ${QTIFW_HOME_PATHS}
+    )
+
 endif()
 
 # Also search relative to the active Qt installation.
 if(DEFINED Qt6_DIR)
-    get_filename_component(QT6_PACKAGE_DIR "${Qt6_DIR}" ABSOLUTE)
-    get_filename_component(QT6_CMAKE_DIR "${QT6_PACKAGE_DIR}" DIRECTORY)
-    get_filename_component(QT6_LIB_DIR "${QT6_CMAKE_DIR}" DIRECTORY)
-    get_filename_component(QT6_KIT_DIR "${QT6_LIB_DIR}" DIRECTORY)
+
+    get_filename_component(
+        QT6_PACKAGE_DIR
+        "${Qt6_DIR}"
+        ABSOLUTE
+    )
+
+    get_filename_component(
+        QT6_CMAKE_DIR
+        "${QT6_PACKAGE_DIR}"
+        DIRECTORY
+    )
+
+    get_filename_component(
+        QT6_LIB_DIR
+        "${QT6_CMAKE_DIR}"
+        DIRECTORY
+    )
+
+    get_filename_component(
+        QT6_KIT_DIR
+        "${QT6_LIB_DIR}"
+        DIRECTORY
+    )
 
     file(GLOB QTIFW_QT_PATHS
         LIST_DIRECTORIES TRUE
@@ -233,7 +330,10 @@ if(DEFINED Qt6_DIR)
         "${QT6_KIT_DIR}/../Tools/QtInstallerFramework/*/bin"
     )
 
-    list(APPEND QTIFW_SEARCH_PATHS ${QTIFW_QT_PATHS})
+    list(APPEND QTIFW_SEARCH_PATHS
+        ${QTIFW_QT_PATHS}
+    )
+
 endif()
 
 find_program(BINARYCREATOR_EXECUTABLE
@@ -242,17 +342,22 @@ find_program(BINARYCREATOR_EXECUTABLE
 )
 
 if(NOT BINARYCREATOR_EXECUTABLE)
+
     message(FATAL_ERROR
         "Qt Installer Framework binarycreator was not found. "
         "Searched QTIFW_ROOT, the Qt installation and ~/Qt. "
         "Set QTIFW_ROOT to the Qt Installer Framework installation root."
     )
+
 endif()
 
-message(STATUS "Qt Installer Framework: ${BINARYCREATOR_EXECUTABLE}")
+message(STATUS
+    "Qt Installer Framework: ${BINARYCREATOR_EXECUTABLE}"
+)
 
-# Use the current date as the IFW package release date.
-string(TIMESTAMP ROLLSCRIPT_RELEASE_DATE "%Y-%m-%d")
+# -----------------------------------------------------------------------------
+# Qt IFW configuration
+# -----------------------------------------------------------------------------
 
 configure_file(
     ${CMAKE_SOURCE_DIR}/packaging/ifw/config/config.xml.in
@@ -266,31 +371,58 @@ configure_file(
     @ONLY
 )
 
+# -----------------------------------------------------------------------------
+# Offline installer
+# -----------------------------------------------------------------------------
+
 add_custom_target(OfflineInstaller
+
     COMMAND ${CMAKE_COMMAND}
         -DBUILD_DIR=${CMAKE_BINARY_DIR}
         -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
         -DBINARYCREATOR=${BINARYCREATOR_EXECUTABLE}
         -DIFW_CONFIG_DIR=${CMAKE_BINARY_DIR}/ifw/config
         -DIFW_PACKAGE_DIR=${CMAKE_BINARY_DIR}/ifw/packages
-        -DPROJECT_VERSION=${PROJECT_VERSION}
+        -DPROJECT_VERSION=${ROLLSCRIPT_PRODUCT_VERSION}
         -DPLATFORM=${CMAKE_SYSTEM_NAME}
         -P ${CMAKE_SOURCE_DIR}/cmake/CreateOfflineInstaller.cmake
-    DEPENDS RollScript RollScriptCore ${ROLLSCRIPT_PLUGIN_TARGETS}
+
+    DEPENDS
+        RollScript
+        RollScriptCore
+        ${ROLLSCRIPT_PLUGIN_TARGETS}
+
     COMMENT "Creating RollScript Qt IFW offline installer"
+
     VERBATIM
 )
 
-set_target_properties(OfflineInstaller PROPERTIES FOLDER "Packaging")
+set_target_properties(OfflineInstaller PROPERTIES
+    FOLDER "Packaging"
+)
 
 if(UNIX AND NOT APPLE)
+
     add_custom_target(RollScript_Linux_Installer)
-    add_dependencies(RollScript_Linux_Installer OfflineInstaller)
 
-    set_target_properties(RollScript_Linux_Installer PROPERTIES FOLDER "Packaging")
+    add_dependencies(RollScript_Linux_Installer
+        OfflineInstaller
+    )
+
+    set_target_properties(RollScript_Linux_Installer PROPERTIES
+        FOLDER "Packaging"
+    )
+
 elseif(WIN32)
-    add_custom_target(RollScript_Windows_Installer)
-    add_dependencies(RollScript_Windows_Installer OfflineInstaller)
 
-    set_target_properties(RollScript_Windows_Installer PROPERTIES FOLDER "Packaging")
+    add_custom_target(RollScript_Windows_Installer)
+
+    add_dependencies(RollScript_Windows_Installer
+        OfflineInstaller
+    )
+
+    set_target_properties(RollScript_Windows_Installer PROPERTIES
+        FOLDER "Packaging"
+    )
+
 endif()

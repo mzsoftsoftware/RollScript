@@ -5,11 +5,15 @@ project(RollScriptCore
 # -----------------------------------------------------------------------------
 # External dependencies
 # -----------------------------------------------------------------------------
-include(LibUsb.cmake)
+
+include(
+    "${CMAKE_SOURCE_DIR}/cmake/Dependencies/LibUsb.cmake"
+)
 
 # -----------------------------------------------------------------------------
 # Sources
 # -----------------------------------------------------------------------------
+
 set(SOURCES
     Errors/RollScriptError.cpp
     Errors/RollScriptErrorOwner.cpp
@@ -36,6 +40,7 @@ set(SOURCES
 # -----------------------------------------------------------------------------
 # Headers
 # -----------------------------------------------------------------------------
+
 set(HEADERS
     Errors/RollScriptError.h
     Errors/RollScriptErrorOwner.h
@@ -75,6 +80,7 @@ set(HEADERS
 # -----------------------------------------------------------------------------
 # Library
 # -----------------------------------------------------------------------------
+
 add_library(RollScriptCore SHARED
     ${SOURCES}
     ${HEADERS}
@@ -89,6 +95,7 @@ target_compile_definitions(RollScriptCore
 # -----------------------------------------------------------------------------
 # License
 # -----------------------------------------------------------------------------
+
 rollscript_add_license(
     TARGET RollScriptCore
     ID "libusb/libusb-cmake"
@@ -99,19 +106,21 @@ rollscript_add_license(
 # -----------------------------------------------------------------------------
 # Include directories
 # -----------------------------------------------------------------------------
+
 target_include_directories(RollScriptCore
     PUBLIC
-    ${CMAKE_SOURCE_DIR}
+        ${CMAKE_SOURCE_DIR}
 )
 
 # -----------------------------------------------------------------------------
 # Libraries
 # -----------------------------------------------------------------------------
+
 target_link_libraries(RollScriptCore
     PUBLIC
-    Qt6::Core
-    Qt6::Gui
-    Qt6::Widgets
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Widgets
 
-    RollScript::LibUsb
+        RollScript::LibUsb
 )

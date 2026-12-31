@@ -1,10 +1,12 @@
 # -----------------------------------------------------------------------------
-# libusb-cmake
+# libusb
 # -----------------------------------------------------------------------------
 
 include(FetchContent)
 
 set(LIBUSB_VERSION "1.0.30")
+
+set(BUILD_SHARED_LIBS OFF)
 
 FetchContent_Declare(
     libusb
@@ -12,16 +14,38 @@ FetchContent_Declare(
     GIT_TAG v${LIBUSB_VERSION}
 )
 
-set(BUILD_SHARED_LIBS OFF)
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-
 FetchContent_MakeAvailable(libusb)
+
+FetchContent_GetProperties(libusb)
+
+if(NOT TARGET usb-1.0)
+    message(FATAL_ERROR
+        "Could not find libusb target usb-1.0"
+    )
+endif()
+
+get_target_property(
+    LIBUSB_TARGET_TYPE
+    usb-1.0
+    TYPE
+)
+
+if(NOT LIBUSB_TARGET_TYPE STREQUAL "STATIC_LIBRARY")
+    message(FATAL_ERROR
+        "libusb must be built as a static library. "
+        "Actual target type: ${LIBUSB_TARGET_TYPE}"
+    )
+endif()
+
+add_library(
+    RollScript::LibUsb
+    ALIAS
+    usb-1.0
+)
 
 # -----------------------------------------------------------------------------
 # libusb license file
 # -----------------------------------------------------------------------------
-
-FetchContent_GetProperties(libusb)
 
 set(LIBUSB_LICENSE_SOURCE
     "${libusb_SOURCE_DIR}/libusb/COPYING"
@@ -83,19 +107,3 @@ add_custom_target(
     DEPENDS
         "${LIBUSB_LICENSE_METADATA}"
 )
-
-# -----------------------------------------------------------------------------
-# Export eigenes RollScript Target
-# -----------------------------------------------------------------------------
-
-if(TARGET usb-1.0)
-    add_library(
-        RollScript::LibUsb
-        ALIAS
-        usb-1.0
-    )
-else()
-    message(FATAL_ERROR
-        "Could not find libusb target usb-1.0"
-    )
-endif()
