@@ -19,6 +19,11 @@
             },
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
+            },
+            "vendor": {
+                "qt.io/QtCreator/1.0": {
+                    "qt": "$env{HOME}/Qt/Qt6.11/6.11.2/gcc_64/bin/qmake"
+                }
             }
         },
         {
